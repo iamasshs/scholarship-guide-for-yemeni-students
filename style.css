@@ -1,0 +1,246 @@
+/* =========================
+   General
+========================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #0e225e;
+    color: #222;
+    line-height: 1.7;
+}
+
+.container {
+    width: 90%;
+    max-width: 900px;
+    margin: auto;
+}
+
+
+/* =========================
+   Header
+========================= */
+
+.header {
+    background-color: #b46839;
+    text-align: center;
+    padding: 30px 20px;
+    border-bottom: 1px solid #ddd;
+}
+
+.header h1 {
+    font-size: 30px;
+    margin-bottom: 5px;
+    color: white;
+}
+
+.header p {
+    color: #0e225e;
+    font-size: 18px;
+}
+
+
+/* =========================
+   Main
+========================= */
+
+.main {
+    min-height: 75vh;
+    padding: 50px 0;
+}
+
+
+/* =========================
+   Guide Card
+========================= */
+
+.guide-card {
+    background-color: #ffffff;
+    max-width: 650px;
+    margin: auto;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+
+/* =========================
+   Guide Image
+========================= */
+
+.guide-image {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* =========================
+   Card Content
+========================= */
+
+.guide-content {
+    padding: 30px;
+    text-align: center;
+}
+
+.guide-content h2 {
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.guide-content h3 {
+    font-size: 18px;
+    font-weight: normal;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.description-ar {
+    margin-bottom: 10px;
+    font-size: 17px;
+}
+
+.description-en {
+    color: #666;
+    direction: ltr;
+    margin-bottom: 25px;
+}
+
+
+/* =========================
+   Benefited Button
+========================= */
+
+.benefited-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background-color: #2563eb;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.benefited-button:hover {
+    background-color: #1d4ed8;
+}
+
+.benefited-button:active {
+    transform: scale(0.98);
+}
+
+.benefited-en {
+    margin-top: 8px;
+    color: #666;
+    direction: ltr;
+}
+
+
+/* =========================
+   Counter
+========================= */
+
+.counter {
+    margin-top: 25px;
+    padding: 15px;
+    background-color: #f1f5f9;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.counter-icon {
+    margin-left: 5px;
+}
+
+.counter strong {
+    font-size: 22px;
+    margin: 0 5px;
+}
+
+
+/* =========================
+   Footer
+========================= */
+
+.footer {
+    background-color: #b46839;
+    border-top: 1px solid #ddd;
+    text-align: center;
+    padding: 25px 20px;
+    color: white;
+}
+.footer .p{
+    color: #1d4ed8;
+}
+
+.footer p:first-child {
+    margin-bottom: 5px;
+}
+
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width: 600px) {
+
+    .header h1 {
+        font-size: 25px;
+    }
+
+    .main {
+        padding: 25px 0;
+    }
+
+    .guide-content {
+        padding: 20px;
+    }
+
+    .guide-content h2 {
+        font-size: 21px;
+    }
+
+    .description-ar,
+    .description-en {
+        font-size: 15px;
+    }
+
+    .benefited-button {
+        font-size: 16px;
+    }
+
+}
+/* =========================
+   Button Success State
+========================= */
+
+.benefited-button:disabled {
+    background-color: #16a34a;
+    cursor: default;
+    opacity: 1;
+}
+
+.benefited-button:disabled:active {
+    transform: none;
+}
+
+
+/* =========================
+   Success Message
+========================= */
+
+.success-message {
+    margin-top: 12px;
+    color: #16a34a;
+    font-size: 15px;
+    font-weight: bold;
+    min-height: 24px;
+}
