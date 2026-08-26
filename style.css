@@ -1,3 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
+
+
+/* =========================
+   Colors
+========================= */
+
+:root {
+    --main-color: #040c1f;
+    --main-light: #07152f;
+
+    --background-color: #f7f7f7;
+    --card-color: #ffffff;
+
+    --text-color: #040c1f;
+    --muted-color: #6b7280;
+
+    --border-color: #e5e7eb;
+
+    --success-color: #16a34a;
+}
+
+
 /* =========================
    General
 ========================= */
@@ -9,15 +32,20 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #0e225e;
-    color: #222;
+    font-family: "Cairo", sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
     line-height: 1.7;
 }
 
+
+/* =========================
+   Container
+========================= */
+
 .container {
-    width: 90%;
-    max-width: 900px;
+    width: 92%;
+    max-width: 760px;
     margin: auto;
 }
 
@@ -27,21 +55,26 @@ body {
 ========================= */
 
 .header {
-    background-color: #b46839;
+    background-color: var(--main-color);
+    color: white;
     text-align: center;
-    padding: 30px 20px;
-    border-bottom: 1px solid #ddd;
+    padding: 28px 20px;
 }
 
 .header h1 {
-    font-size: 30px;
-    margin-bottom: 5px;
-    color: white;
+    font-family: "Cairo", sans-serif;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 3px;
 }
 
 .header p {
-    color: #0e225e;
-    font-size: 18px;
+    font-family: "Poppins", sans-serif;
+    direction: ltr;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 15px;
+    font-weight: 500;
 }
 
 
@@ -51,7 +84,7 @@ body {
 
 .main {
     min-height: 75vh;
-    padding: 50px 0;
+    padding: 35px 0;
 }
 
 
@@ -60,17 +93,15 @@ body {
 ========================= */
 
 .guide-card {
-    background-color: #ffffff;
-    max-width: 650px;
-    margin: auto;
-    border-radius: 15px;
+    background-color: var(--card-color);
+    border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px rgba(4, 12, 31, 0.08);
 }
 
 
 /* =========================
-   Guide Image
+   Image
 ========================= */
 
 .guide-image {
@@ -79,151 +110,90 @@ body {
     display: block;
 }
 
+
 /* =========================
-   Card Content
+   Benefit Section
 ========================= */
 
 .guide-content {
-    padding: 30px;
+    padding: 28px 25px 30px;
     text-align: center;
-}
-
-.guide-content h2 {
-    font-size: 25px;
-    margin-bottom: 5px;
-}
-
-.guide-content h3 {
-    font-size: 18px;
-    font-weight: normal;
-    color: #666;
-    margin-bottom: 20px;
-}
-
-.description-ar {
-    margin-bottom: 10px;
-    font-size: 17px;
-}
-
-.description-en {
-    color: #666;
-    direction: ltr;
-    margin-bottom: 25px;
 }
 
 
 /* =========================
-   Benefited Button
+   Benefit Button
 ========================= */
 
 .benefited-button {
     width: 100%;
-    padding: 15px;
+    padding: 15px 20px;
+
     border: none;
     border-radius: 10px;
-    background-color: #2563eb;
+
+    background-color: var(--main-color);
     color: white;
-    font-size: 18px;
-    font-weight: bold;
+
+    font-family: "Cairo", sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+
     cursor: pointer;
-    transition: 0.2s;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.1s ease;
 }
 
 .benefited-button:hover {
-    background-color: #1d4ed8;
+    background-color: var(--main-light);
 }
 
 .benefited-button:active {
     transform: scale(0.98);
 }
 
+
+/* =========================
+   English Button Text
+========================= */
+
 .benefited-en {
-    margin-top: 8px;
-    color: #666;
+    margin-top: 7px;
+
+    font-family: "Poppins", sans-serif;
     direction: ltr;
+
+    color: var(--muted-color);
+    font-size: 13px;
 }
 
 
 /* =========================
-   Counter
+   Success Message
 ========================= */
 
-.counter {
-    margin-top: 25px;
-    padding: 15px;
-    background-color: #f1f5f9;
-    border-radius: 10px;
-    font-size: 17px;
-}
+.success-message {
+    min-height: 24px;
 
-.counter-icon {
-    margin-left: 5px;
-}
+    margin-top: 10px;
 
-.counter strong {
-    font-size: 22px;
-    margin: 0 5px;
+    color: var(--success-color);
+
+    font-family: "Cairo", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 
 /* =========================
-   Footer
-========================= */
-
-.footer {
-    background-color: #b46839;
-    border-top: 1px solid #ddd;
-    text-align: center;
-    padding: 25px 20px;
-    color: white;
-}
-.footer .p{
-    color: #1d4ed8;
-}
-
-.footer p:first-child {
-    margin-bottom: 5px;
-}
-
-
-/* =========================
-   Mobile
-========================= */
-
-@media (max-width: 600px) {
-
-    .header h1 {
-        font-size: 25px;
-    }
-
-    .main {
-        padding: 25px 0;
-    }
-
-    .guide-content {
-        padding: 20px;
-    }
-
-    .guide-content h2 {
-        font-size: 21px;
-    }
-
-    .description-ar,
-    .description-en {
-        font-size: 15px;
-    }
-
-    .benefited-button {
-        font-size: 16px;
-    }
-
-}
-/* =========================
-   Button Success State
+   Disabled / Registered Button
 ========================= */
 
 .benefited-button:disabled {
-    background-color: #16a34a;
+    background-color: var(--success-color);
+    color: white;
     cursor: default;
     opacity: 1;
 }
@@ -234,13 +204,175 @@ body {
 
 
 /* =========================
-   Success Message
+   Counter
 ========================= */
 
-.success-message {
-    margin-top: 12px;
-    color: #16a34a;
+.counter {
+    margin-top: 20px;
+
+    padding: 14px 12px;
+
+    background-color: #f7f7f7;
+
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+
     font-size: 15px;
-    font-weight: bold;
-    min-height: 24px;
+    line-height: 1.8;
+}
+
+.counter-icon {
+    margin-left: 4px;
+}
+
+.counter strong {
+    font-size: 21px;
+    margin: 0 4px;
+}
+
+
+/* =========================
+   Footer
+========================= */
+
+.footer {
+    background-color: var(--main-color);
+    color: white;
+
+    text-align: center;
+
+    padding: 28px 20px;
+}
+
+.footer p {
+    margin-bottom: 5px;
+}
+
+.footer p:first-child {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.footer p:nth-child(2) {
+    color: rgba(255, 255, 255, 0.7);
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+}
+
+
+/* =========================
+   Social Links
+========================= */
+
+.social-links {
+    margin-top: 15px;
+}
+
+.social-links p {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.social-links a {
+    color: white;
+    text-decoration: none;
+    margin: 0 7px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+
+    transition: opacity 0.2s ease;
+}
+
+.social-links a:hover {
+    opacity: 0.7;
+}
+
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width: 600px) {
+
+    .container {
+        width: 94%;
+    }
+
+    .header {
+        padding: 23px 15px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .header p {
+        font-size: 12px;
+    }
+
+    .main {
+        padding: 20px 0;
+    }
+
+    .guide-content {
+        padding: 22px 18px 25px;
+    }
+
+    .benefited-button {
+        font-size: 16px;
+        padding: 14px 15px;
+    }
+
+    .counter {
+        font-size: 14px;
+    }
+
+    .footer {
+        padding: 25px 15px;
+    }
+}
+.social-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.social-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.social-buttons a {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+
+    color: white;
+    text-decoration: none;
+
+    font-size: 17px;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.social-buttons a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
 }
