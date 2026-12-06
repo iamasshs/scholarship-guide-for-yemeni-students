@@ -1,0 +1,286 @@
+// =========================
+//  الضالعي AI — واجهة الشات
+// =========================
+
+const WORKER_URL = "https://aldhalei-ai.iamasshs.workers.dev";
+const DAILY_LIMIT = 3;            // نفس الحد في الـ Worker (للعرض فقط، الحد الفعلي في الخادم)
+const MAX_CHARS = 300;            // نفس الحد في الـ Worker
+const STORAGE_KEY = "aldhalei_ai_usage";
+const REQUEST_TIMEOUT_MS = 25000;
+
+const SUGGESTIONS = [
+    "ما الوثائق المطلوبة للتقديم؟",
+    "كم تزكية أحتاج؟",
+    "ما درجة التوفل المطلوبة؟"
+];
+
+
+// ---------- عدّاد الاستخدام المحلي (للعرض فقط) ----------
+
+// تاريخ اليوم بتوقيت اليمن (UTC+3) ليتوافق مع الـ Worker
+function today() {
+    return new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function getUsed() {
+    try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return data.day === today() ? Number(data.used) || 0 : 0;
+    } catch {
+        return 0;
+    }
+}
+
+function setUsed(used) {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ day: today(), used })
+        );
+    } catch { /* تجاهل */ }
+}
+
+
+// ---------- بناء الواجهة ----------
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+}
+
+const fab = el("button", "ai-fab");
+fab.type = "button";
+fab.setAttribute("aria-label", "افتح مساعد الضالعي AI");
+fab.setAttribute("aria-expanded", "false");
+fab.innerHTML = '<i class="fa-solid fa-robot" aria-hidden="true"></i><span>الضالعي AI</span>';
+
+const panel = el("section", "ai-panel");
+panel.setAttribute("role", "dialog");
+panel.setAttribute("aria-label", "الضالعي AI");
+panel.hidden = true;
+
+const header = el("div", "ai-header");
+const headerText = el("div", "ai-header-text");
+headerText.append(
+    el("strong", "", "الضالعي AI"),
+    el("small", "", "يجيب عن استفسارات هذا الدليل")
+);
+const closeBtn = el("button", "ai-close");
+closeBtn.type = "button";
+closeBtn.setAttribute("aria-label", "إغلاق");
+closeBtn.textContent = "✕";
+header.append(headerText, closeBtn);
+
+const messages = el("div", "ai-messages");
+messages.setAttribute("aria-live", "polite");
+
+const suggestions = el("div", "ai-suggestions");
+
+const remainingBar = el("div", "ai-remaining");
+
+const form = el("div", "ai-form");
+const input = el("textarea", "ai-input");
+input.rows = 1;
+input.maxLength = MAX_CHARS;
+input.placeholder = "اكتب سؤالك عن الدليل...";
+input.setAttribute("aria-label", "سؤالك");
+const sendBtn = el("button", "ai-send");
+sendBtn.type = "button";
+sendBtn.setAttribute("aria-label", "إرسال");
+sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i>';
+form.append(input, sendBtn);
+
+panel.append(header, messages, suggestions, remainingBar, form);
+document.body.append(fab, panel);
+
+
+// ---------- الحالة ----------
+
+let busy = false;
+let introShown = false;
+
+function remaining() {
+    return Math.max(0, DAILY_LIMIT - getUsed());
+}
+
+function updateRemaining() {
+    const left = remaining();
+
+    remainingBar.textContent =
+        left > 0
+            ? `الأسئلة المتبقية اليوم: ${left} من ${DAILY_LIMIT}`
+            : "انتهت أسئلتك اليوم. عد غدًا بإذن الله.";
+
+    const locked = left === 0;
+    input.disabled = locked;
+    sendBtn.disabled = locked || busy;
+    input.placeholder = locked
+        ? "انتهت أسئلتك لهذا اليوم"
+        : "اكتب سؤالك عن الدليل...";
+}
+
+function addMessage(text, who) {
+    const bubble = el("div", `ai-msg ai-msg-${who}`, text);
+    bubble.dir = "auto";
+    messages.append(bubble);
+    messages.scrollTop = messages.scrollHeight;
+    return bubble;
+}
+
+function showIntro() {
+    if (introShown) return;
+    introShown = true;
+
+    addMessage(
+        `مرحبًا! أنا «الضالعي AI». أجيب باختصار عن استفساراتك المتعلقة بهذا الدليل. لديك ${DAILY_LIMIT} أسئلة يوميًا.`,
+        "bot"
+    );
+
+    if (remaining() > 0) {
+        SUGGESTIONS.forEach(function (question) {
+            const chip = el("button", "ai-chip", question);
+            chip.type = "button";
+            chip.addEventListener("click", function () {
+                send(question);
+            });
+            suggestions.append(chip);
+        });
+    }
+}
+
+
+// ---------- الإرسال ----------
+
+const ERROR_MESSAGES = {
+    user_limit: "وصلت إلى الحد اليومي (3 أسئلة). عد غدًا بإذن الله.",
+    global_limit: "المساعد مشغول حاليًا لكثرة الاستخدام. حاول لاحقًا أو اقرأ الدليل مباشرة.",
+    too_long: `سؤالك طويل، اختصره في ${MAX_CHARS} حرفًا أو أقل.`,
+    empty_question: "اكتب سؤالك أولًا.",
+    ai_unavailable: "تعذر الرد الآن، ولم يُحسب هذا السؤال عليك. حاول مرة أخرى بعد قليل.",
+    network: "تعذر الاتصال. تأكد من الإنترنت وحاول مرة أخرى."
+};
+
+async function send(presetQuestion) {
+    if (busy) return;
+
+    const question = (presetQuestion || input.value).trim();
+    if (!question) return;
+
+    if (remaining() === 0) {
+        updateRemaining();
+        return;
+    }
+
+    busy = true;
+    suggestions.replaceChildren();
+    input.value = "";
+    resizeInput();
+    sendBtn.disabled = true;
+
+    addMessage(question, "user");
+    const typing = addMessage("يكتب...", "bot");
+    typing.classList.add("ai-typing");
+
+    const controller = new AbortController();
+    const timer = setTimeout(function () {
+        controller.abort();
+    }, REQUEST_TIMEOUT_MS);
+
+    try {
+        const response = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question }),
+            signal: controller.signal
+        });
+
+        const data = await response.json().catch(function () {
+            return {};
+        });
+
+        if (response.ok && data.answer) {
+            typing.textContent = data.answer;
+            typing.classList.remove("ai-typing");
+
+            if (typeof data.remaining === "number") {
+                setUsed(DAILY_LIMIT - data.remaining);
+            } else {
+                setUsed(getUsed() + 1);
+            }
+        } else {
+            const code = data.error || "ai_unavailable";
+
+            typing.textContent = ERROR_MESSAGES[code] || ERROR_MESSAGES.ai_unavailable;
+            typing.classList.remove("ai-typing");
+            typing.classList.add("ai-msg-error");
+
+            if (code === "user_limit") {
+                setUsed(DAILY_LIMIT);
+            }
+        }
+
+    } catch (error) {
+        typing.textContent = ERROR_MESSAGES.network;
+        typing.classList.remove("ai-typing");
+        typing.classList.add("ai-msg-error");
+
+    } finally {
+        clearTimeout(timer);
+        busy = false;
+        updateRemaining();
+        messages.scrollTop = messages.scrollHeight;
+        if (!input.disabled) input.focus();
+    }
+}
+
+
+// ---------- فتح وإغلاق ----------
+
+function openPanel() {
+    panel.hidden = false;
+    fab.setAttribute("aria-expanded", "true");
+    document.body.classList.add("ai-open");
+    showIntro();
+    updateRemaining();
+    if (!input.disabled) input.focus();
+}
+
+function closePanel() {
+    panel.hidden = true;
+    fab.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("ai-open");
+    fab.focus();
+}
+
+fab.addEventListener("click", function () {
+    panel.hidden ? openPanel() : closePanel();
+});
+
+closeBtn.addEventListener("click", closePanel);
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !panel.hidden) closePanel();
+});
+
+sendBtn.addEventListener("click", function () {
+    send();
+});
+
+input.addEventListener("keydown", function (event) {
+    // Enter يرسل، وShift+Enter سطر جديد
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        send();
+    }
+});
+
+function resizeInput() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 96) + "px";
+}
+
+input.addEventListener("input", resizeInput);
+
+updateRemaining();
