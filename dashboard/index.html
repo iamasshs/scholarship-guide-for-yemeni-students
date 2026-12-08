@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>إحصائيات المستفيدين | دليل المنح الدراسية للطلاب اليمنيين</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+
+        <div class="container dash-container">
+
+            <div class="dash-topbar">
+
+                <a href="../" class="dash-link" data-i18n="back">
+                    العودة إلى الدليل
+                </a>
+
+                <button type="button" id="langButton" class="dash-lang">
+                    English
+                </button>
+
+            </div>
+
+            <h1 id="pageTitle" data-i18n="title">
+                إحصائيات المستفيدين من الدليل
+            </h1>
+
+            <p id="pageSubtitle" data-i18n="subtitle">
+                Guide Beneficiaries Dashboard
+            </p>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main -->
+    <main class="main">
+
+        <div class="container dash-container">
+
+            <!-- Demo banner (only with ?demo=1) -->
+            <p id="demoBanner" class="dash-demo" data-i18n="demo" hidden></p>
+
+            <!-- Loading / error / empty messages -->
+            <p id="statusMessage" class="dash-status">جارٍ تحميل البيانات...</p>
+
+
+            <!-- Numbers -->
+            <section id="statsGrid" class="stats-grid" hidden>
+
+                <div class="stat-card">
+                    <span class="stat-label" data-i18n="statTotal"></span>
+                    <strong class="stat-value" id="statTotal">0</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label" data-i18n="statTop"></span>
+                    <strong class="stat-value stat-value-text" id="statTop">-</strong>
+                    <span class="stat-sub" id="statTopSub"></span>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label" data-i18n="statReached"></span>
+                    <strong class="stat-value" id="statReached">0</strong>
+                </div>
+
+            </section>
+
+
+            <!-- My governorate -->
+            <section id="myGovCard" class="dash-card my-gov-card" hidden>
+
+                <h2 data-i18n="myGovTitle"></h2>
+
+                <p class="my-gov-name" id="myGovName"></p>
+
+                <p class="my-gov-details" id="myGovDetails"></p>
+
+            </section>
+
+
+            <!-- Chart -->
+            <section id="chartCard" class="dash-card" hidden>
+
+                <h2 data-i18n="chartTitle"></h2>
+
+                <p class="dash-note" id="chartNote"></p>
+
+                <p class="dash-hint" data-i18n="scrollHint"></p>
+
+                <div class="chart-scroll">
+                    <div class="chart-box">
+                        <canvas id="govChart" role="img"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Table -->
+            <section id="tableCard" class="dash-card" hidden>
+
+                <h2 data-i18n="tableTitle"></h2>
+
+                <div class="table-scroll">
+                    <table class="dash-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="thRank"></th>
+                                <th data-i18n="thGov"></th>
+                                <th data-i18n="thCount"></th>
+                                <th data-i18n="thPercent"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <div class="container">
+
+            <p data-i18n="footer1">
+                جميع حقوق هذا الدليل محفوظة لعبد الباسط بن صالح الضالعي
+            </p>
+
+            <p data-i18n="footer2">
+                © 2026 جميع الحقوق محفوظة
+            </p>
+
+            <div class="social-links">
+
+                <p data-i18n="accounts">حساباتي</p>
+
+                <div class="social-buttons">
+
+                    <a href="https://github.com/iamasshs" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+                        <i class="fa-brands fa-github"></i>
+                    </a>
+
+                    <a href="https://leetcode.com/u/iamasshs/" target="_blank" rel="noopener noreferrer" aria-label="LeetCode" title="LeetCode">
+                        <i class="fa-solid fa-code"></i>
+                    </a>
+
+                    <a href="https://www.facebook.com/iamasshs" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+
+                    <a href="https://www.instagram.com/iamasshs/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+
+                    <a href="https://x.com/iamasshs" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
+                        <i class="fa-brands fa-x-twitter"></i>
+                    </a>
+
+                    <a href="https://www.linkedin.com/in/iamasshs/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Chart.js (pinned version) must load before dashboard.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+    <script type="module" src="dashboard.js"></script>
+
+</body>
+
+</html>
