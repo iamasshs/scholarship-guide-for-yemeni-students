@@ -1,153 +1,215 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
-
 import {
-    getFirestore,
-    doc,
     getDoc,
     updateDoc,
     increment
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
+import { guideRef } from "./firebase.js";
 
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyDlyU5rK4CdbevgEr6lrhoUCbHjFHoySBM",
-    authDomain: "scholarshipguideforyemstudents.firebaseapp.com",
-    projectId: "scholarshipguideforyemstudents",
-    storageBucket: "scholarshipguideforyemstudents.firebasestorage.app",
-    messagingSenderId: "369050177036",
-    appId: "1:369050177036:web:4cf390f42e1565a230e829",
-    measurementId: "G-TWXRG5KCJC"
-  };
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+import {
+    sortedGovernorates,
+    isValidGovernorate
+} from "./governorates.js";
 
 
-// Elements
-const benefitedButton =
-    document.getElementById("benefitedButton");
+// =========================
+//  Elements
+// =========================
 
-const benefitedCount =
-    document.getElementById("benefitedCount");
+const benefitedButton = document.getElementById("benefitedButton");
+const benefitedCount = document.getElementById("benefitedCount");
+const buttonText = document.getElementById("buttonText");
+const buttonIcon = document.getElementById("buttonIcon");
+const successMessage = document.getElementById("successMessage");
 
-const buttonText =
-    document.getElementById("buttonText");
-
-const buttonIcon =
-    document.getElementById("buttonIcon");
-
-const successMessage =
-    document.getElementById("successMessage");
-
-// Firestore document
-const guideRef = doc(db, "guides", "guide-1");
+const governoratePanel = document.getElementById("governoratePanel");
+const governorateSelect = document.getElementById("governorateSelect");
+const governorateSubmit = document.getElementById("governorateSubmit");
+const dashboardLink = document.getElementById("dashboardLink");
 
 
-// Local storage
+// =========================
+//  Browser memory (localStorage)
+// =========================
+
 const benefitedStorageKey = "student_guide_benefited";
+const governorateStorageKey = "student_guide_governorate";
 
-
-// Load current count
-async function loadBenefitedCount() {
-
+// Wrapped in try/catch because some browsers (private mode) block storage
+function readStorage(key) {
     try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
 
+function writeStorage(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch { /* ignore */ }
+}
+
+function isBenefited() {
+    return readStorage(benefitedStorageKey) === "true";
+}
+
+
+// =========================
+//  Counter
+// =========================
+
+async function loadBenefitedCount() {
+    try {
         const guideSnapshot = await getDoc(guideRef);
 
         if (guideSnapshot.exists()) {
-
             const data = guideSnapshot.data();
 
-            benefitedCount.textContent =
-                data.beneficiaries || 0;
+            benefitedCount.textContent = data.beneficiaries || 0;
         }
 
     } catch (error) {
-
         console.error("Error loading count:", error);
-
     }
 }
 
 
-// Check if this browser already clicked
-const alreadyBenefited =
-    localStorage.getItem(benefitedStorageKey);
+// =========================
+//  Messages
+// =========================
 
-if (alreadyBenefited === "true") {
-
-    benefitedButton.disabled = true;
-
-    buttonText.textContent =
-        "تم تسجيل استفادتك";
-
-    buttonIcon.textContent =
-        "✓";
-
-    successMessage.textContent =
-        "شكرًا لك! تم تسجيل استفادتك من هذا الدليل.";
-
+function showMessage(text, isError) {
+    successMessage.textContent = text;
+    successMessage.classList.toggle("is-error", Boolean(isError));
 }
 
-// Button
-benefitedButton.addEventListener("click", async function () {
 
-    // Prevent another click
-    if (
-        localStorage.getItem(benefitedStorageKey) === "true"
-    ) {
+// =========================
+//  Governorate list
+// =========================
+
+function fillGovernorates() {
+    sortedGovernorates("ar").forEach(function (governorate) {
+        const option = document.createElement("option");
+
+        option.value = governorate.id;
+        option.textContent = governorate.ar;
+
+        governorateSelect.append(option);
+    });
+}
+
+
+// =========================
+//  "Thank you" state
+// =========================
+
+function showThanks(governorateId) {
+    benefitedButton.disabled = true;
+    benefitedButton.setAttribute("aria-expanded", "false");
+
+    buttonText.textContent = "تم تسجيل استفادتك";
+    buttonIcon.textContent = "✓";
+
+    governoratePanel.hidden = true;
+
+    showMessage("شكرًا لك! تم تسجيل استفادتك من هذا الدليل.", false);
+
+    if (isValidGovernorate(governorateId)) {
+        dashboardLink.href = "dashboard/?gov=" + governorateId;
+        dashboardLink.textContent =
+            "📊 اضغط هنا لمعرفة عدد المستفيدين من هذا الدليل في محافظتك";
+    } else {
+        // People who registered before governorates existed
+        dashboardLink.href = "dashboard/";
+        dashboardLink.textContent =
+            "📊 اضغط هنا لمعرفة عدد المستفيدين من هذا الدليل في كل محافظة";
+    }
+
+    dashboardLink.hidden = false;
+}
+
+
+// =========================
+//  Events
+// =========================
+
+// Step 1: the button only opens the governorate choice
+benefitedButton.addEventListener("click", function () {
+
+    if (isBenefited()) {
         return;
     }
 
+    governoratePanel.hidden = false;
+    benefitedButton.setAttribute("aria-expanded", "true");
+
+    governoratePanel.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
+
+    governorateSelect.focus();
+});
+
+
+// Step 2: "Send" registers the benefit + the governorate
+governorateSubmit.addEventListener("click", async function () {
+
+    if (isBenefited()) {
+        return;
+    }
+
+    const governorateId = governorateSelect.value;
+
+    if (!isValidGovernorate(governorateId)) {
+        showMessage("الرجاء اختيار محافظتك أولًا.", true);
+        governorateSelect.focus();
+        return;
+    }
+
+    governorateSubmit.disabled = true;
+    governorateSelect.disabled = true;
+    showMessage("", false);
 
     try {
 
-        benefitedButton.disabled = true;
-
-
-        // Increase counter by 1
+        // One write: total +1 and this governorate +1
         await updateDoc(guideRef, {
-            beneficiaries: increment(1)
+            beneficiaries: increment(1),
+            ["governorates." + governorateId]: increment(1)
         });
 
+        writeStorage(benefitedStorageKey, "true");
+        writeStorage(governorateStorageKey, governorateId);
 
-        // Remember this browser
-        localStorage.setItem(
-            benefitedStorageKey,
-            "true"
-        );
-
-
-        // Load new number
         await loadBenefitedCount();
 
-
-        // Change button
-        buttonText.textContent =
-            "تم تسجيل استفادتك";
-
-        buttonIcon.textContent =
-            "✓";
-
-        successMessage.textContent =
-            "شكرًا لك! تم تسجيل استفادتك من هذا الدليل.";
-
+        showThanks(governorateId);
 
     } catch (error) {
         console.error("Error updating count:", error);
 
-        benefitedButton.disabled = false;
+        governorateSubmit.disabled = false;
+        governorateSelect.disabled = false;
 
-        successMessage.textContent =
-            "حدثت مشكلة أثناء التسجيل. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.";
-
-        successMessage.style.color = "#dc2626";
+        showMessage(
+            "حدثت مشكلة أثناء التسجيل. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.",
+            true
+        );
     }
-
 });
 
 
-// Start
+// =========================
+//  Start
+// =========================
+
+fillGovernorates();
+
+if (isBenefited()) {
+    showThanks(readStorage(governorateStorageKey));
+}
+
 loadBenefitedCount();

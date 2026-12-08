@@ -8,6 +8,7 @@
     <title>دليل المنح الدراسية للطلاب اليمنيين</title>
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="governorate.css">
     <link rel="stylesheet" href="chat.css">
     <link
         rel="stylesheet"
@@ -56,6 +57,8 @@
                     <button
                         id="benefitedButton"
                         class="benefited-button"
+                        aria-expanded="false"
+                        aria-controls="governoratePanel"
                     >
                         <span id="buttonText">
                             نعم، استفدت من هذا الدليل
@@ -71,6 +74,49 @@
                         Yes, I benefited from this guide
                     </p>
 
+
+                    <!-- Governorate choice (appears after pressing the button) -->
+                    <div
+                        id="governoratePanel"
+                        class="governorate-panel"
+                        hidden
+                    >
+
+                        <label
+                            for="governorateSelect"
+                            class="governorate-label"
+                        >
+                            اختر المحافظة التي تنتمي إليها
+                        </label>
+
+                        <select
+                            id="governorateSelect"
+                            class="governorate-select"
+                        >
+                            <option value="" disabled selected>
+                                اختر محافظتك
+                            </option>
+                        </select>
+
+                        <button
+                            type="button"
+                            id="governorateSubmit"
+                            class="governorate-submit"
+                        >
+                            إرسال
+                        </button>
+
+                        <p class="governorate-hint">
+                            Choose your governorate, then press Send
+                        </p>
+
+                        <p class="governorate-privacy">
+                            نسجّل المحافظة فقط ضمن إحصائيات مجمّعة، ولا نجمع أي بيانات شخصية.
+                        </p>
+
+                    </div>
+
+
                     <a
                         href="files/guide.pdf"
                         class="download-button"
@@ -80,11 +126,23 @@
                         يمكنك تحميل الدليل من هنا
                     </a>
 
-                    <!-- Success Message -->
-                    <p
-                        id="successMessage"
-                        class="success-message"
-                    ></p>
+
+                    <!-- Success Message + Dashboard link -->
+                    <div class="success-area">
+
+                        <p
+                            id="successMessage"
+                            class="success-message"
+                        ></p>
+
+                        <a
+                            id="dashboardLink"
+                            class="dashboard-link"
+                            href="dashboard/"
+                            hidden
+                        ></a>
+
+                    </div>
 
 
                     <!-- Counter -->
@@ -108,6 +166,13 @@
 
                     </div>
 
+                    <a
+                        href="dashboard/"
+                        class="dashboard-link dashboard-link-static"
+                    >
+                        📊 عرض إحصائيات المستفيدين حسب المحافظة
+                    </a>
+
                 </div>
 
             </div>
@@ -124,10 +189,6 @@
 
             <p>
                 جميع حقوق هذا الدليل محفوظة لعبد الباسط بن صالح الضالعي
-            </p>
-
-            <p>
-                © 2026 جميع الحقوق محفوظة
             </p>
 
             <div class="social-links">
@@ -169,14 +230,9 @@
     </footer>
 
 
-    <script
-        type="module"
-        src="script.js"
-    ></script>
-    <script 
-        type="module" 
-        src="chat.js">
-    </script>
+    <script type="module" src="script.js"></script>
+    <script type="module" src="chat.js"></script>
+
 </body>
 
 </html>
