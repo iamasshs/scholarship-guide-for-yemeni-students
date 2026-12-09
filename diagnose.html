@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فحص الاتصال | دليل المنح</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f7f7f7;color:#040c1f;margin:0;line-height:1.7}
+  header{background:#040c1f;color:#fff;text-align:center;padding:22px 14px}
+  header h1{margin:0;font-size:22px}
+  main{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+  button{width:100%;padding:14px;border:0;border-radius:10px;background:#040c1f;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6}
+  .row{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin-top:10px}
+  .name{font-weight:700}
+  .res{white-space:nowrap}
+  .ok{color:#16a34a}.slow{color:#d97706}.bad{color:#dc2626}
+  textarea{width:100%;min-height:170px;margin-top:14px;padding:10px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;direction:ltr;text-align:left;box-sizing:border-box}
+  p.note{color:#6b7280;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>فحص اتصال الموقع</h1></header>
+<main>
+  <p class="note">اضغط الزر وانتظر حتى تنتهي كل الاختبارات (حتى 15 ثانية)، ثم صوّر الشاشة أو انسخ النتيجة وأرسلها.</p>
+  <button id="run">ابدأ الفحص</button>
+  <div id="list"></div>
+  <textarea id="report" readonly placeholder="ستظهر النتيجة هنا"></textarea>
+  <button id="copy" style="margin-top:10px;display:none">نسخ النتيجة</button>
+</main>
+
+<script>
+const base = location.href.replace(/[^/]*$/, "");
+
+const tests = [
+  { name: "الموقع نفسه (GitHub Pages)", url: base + "style.css" },
+  { name: "خطوط Google (fonts.googleapis.com)", url: "https://fonts.googleapis.com/css2?family=Cairo&display=swap" },
+  { name: "ملفات الخطوط (fonts.gstatic.com)", url: "https://fonts.gstatic.com/" },
+  { name: "مكتبة Firebase (www.gstatic.com)", url: "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js" },
+  { name: "قاعدة البيانات (firestore.googleapis.com)", url: "https://firestore.googleapis.com/" },
+  { name: "الأيقونات (cdnjs.cloudflare.com)", url: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" },
+  { name: "المساعد الذكي (workers.dev)", url: "https://aldhalei-ai.iamasshs.workers.dev/" }
+];
+
+const list = document.getElementById("list");
+const report = document.getElementById("report");
+const runBtn = document.getElementById("run");
+const copyBtn = document.getElementById("copy");
+
+function addRow(name) {
+  const row = document.createElement("div");
+  row.className = "row";
+  const n = document.createElement("span");
+  n.className = "name"; n.textContent = name;
+  const r = document.createElement("span");
+  r.className = "res"; r.textContent = "⏳ جارٍ الفحص...";
+  row.append(n, r);
+  list.append(row);
+  return r;
+}
+
+async function timed(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const start = performance.now();
+  try {
+    const res = await fetch(url, Object.assign({ cache: "no-store", signal: controller.signal }, options));
+    return { ok: true, ms: Math.round(performance.now() - start), res };
+  } catch (e) {
+    return { ok: false, ms: Math.round(performance.now() - start), timeout: controller.signal.aborted };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function show(el, result, lines, name) {
+  let text, cls;
+  if (!result.ok) {
+    cls = "bad";
+    text = result.timeout ? "❌ لا يستجيب (انتهت المهلة)" : "❌ محجوب أو فشل الاتصال";
+  } else if (result.ms > 4000) {
+    cls = "slow"; text = "🐢 بطيء جدًا (" + result.ms + " ms)";
+  } else {
+    cls = "ok"; text = "✅ يعمل (" + result.ms + " ms)";
+  }
+  el.className = "res " + cls;
+  el.textContent = text;
+  lines.push(name + ": " + text);
+}
+
+runBtn.addEventListener("click", async function () {
+  runBtn.disabled = true;
+  list.replaceChildren();
+  report.value = "";
+  copyBtn.style.display = "none";
+
+  const lines = [];
+  const conn = navigator.connection || {};
+  lines.push("Time: " + new Date().toISOString());
+  lines.push("Network: " + (conn.effectiveType || "unknown") + " / downlink " + (conn.downlink || "?") + " Mbps");
+  lines.push("UA: " + navigator.userAgent);
+  lines.push("---");
+
+  for (const t of tests) {
+    const el = addRow(t.name);
+    const result = await timed(t.url, { mode: "no-cors" }, 15000);
+    show(el, result, lines, t.name);
+  }
+
+  // Cover image download speed
+  const imgEl = addRow("تحميل صورة الغلاف");
+  const img = await timed(base + "images/cover-guide.png", {}, 60000);
+  if (img.ok && img.res.ok) {
+    const buf = await img.res.arrayBuffer();
+    const kb = Math.round(buf.byteLength / 1024);
+    const secs = Math.max(img.ms / 1000, 0.1);
+    const text = "📦 " + kb + " KB خلال " + secs.toFixed(1) + " ث (" + Math.round(kb / secs) + " KB/s)";
+    imgEl.className = "res " + (secs > 8 ? "slow" : "ok");
+    imgEl.textContent = text;
+    lines.push("Cover image: " + text);
+  } else {
+    imgEl.className = "res bad";
+    imgEl.textContent = "❌ فشل التحميل";
+    lines.push("Cover image: FAILED");
+  }
+
+  report.value = lines.join("\n");
+  copyBtn.style.display = "block";
+  runBtn.disabled = false;
+});
+
+copyBtn.addEventListener("click", async function () {
+  try {
+    await navigator.clipboard.writeText(report.value);
+    copyBtn.textContent = "تم النسخ ✓";
+  } catch {
+    report.select();
+  }
+});
+</script>
+</body>
+</html>
