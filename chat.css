@@ -270,6 +270,7 @@
     line-height: 1.5;
 
     resize: none;
+    overflow-y: hidden;
 }
 
 .ai-input:disabled {

@@ -5,7 +5,8 @@
 const WORKER_URL = "https://aldhalei-ai.iamasshs.workers.dev";
 const DAILY_LIMIT = 3;            // نفس الحد في الـ Worker (للعرض فقط، الحد الفعلي في الخادم)
 const MAX_CHARS = 300;            // نفس الحد في الـ Worker
-const STORAGE_KEY = "aldhalei_ai_usage";
+const STORAGE_KEY = "aldhalei_ai_usage_v2";     // v2: resets old counters
+const DEVICE_KEY = "aldhalei_ai_device";
 const REQUEST_TIMEOUT_MS = 25000;
 
 const SUGGESTIONS = [
@@ -17,7 +18,7 @@ const SUGGESTIONS = [
 
 // ---------- عدّاد الاستخدام المحلي (للعرض فقط) ----------
 
-// تاريخ اليوم بتوقيت اليمن (UTC+3) ليتوافق مع الـ Worker
+// تاريخ اليوم بتوقيت عدن (UTC+3) ليتوافق مع الـ Worker
 function today() {
     return new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
 }
@@ -28,6 +29,25 @@ function getUsed() {
         return data.day === today() ? Number(data.used) || 0 : 0;
     } catch {
         return 0;
+    }
+}
+
+// معرّف عشوائي مجهول لهذا المتصفح (لا يحتوي أي بيانات شخصية)
+function getDeviceId() {
+    try {
+        let id = localStorage.getItem(DEVICE_KEY);
+
+        if (!id || !/^[A-Za-z0-9-]{16,64}$/.test(id)) {
+            id = (window.crypto && crypto.randomUUID)
+                ? crypto.randomUUID()
+                : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12) + "-" + Math.random().toString(36).slice(2, 12);
+
+            localStorage.setItem(DEVICE_KEY, id);
+        }
+
+        return id;
+    } catch {
+        return "";
     }
 }
 
@@ -155,6 +175,7 @@ function showIntro() {
 
 const ERROR_MESSAGES = {
     user_limit: "وصلت إلى الحد اليومي (3 أسئلة). عد غدًا بإذن الله.",
+    ip_limit: "تم تجاوز الحد المسموح لشبكتك اليوم. حاول لاحقًا أو من شبكة أخرى.",
     global_limit: "المساعد مشغول حاليًا لكثرة الاستخدام. حاول لاحقًا أو اقرأ الدليل مباشرة.",
     too_long: `سؤالك طويل، اختصره في ${MAX_CHARS} حرفًا أو أقل.`,
     empty_question: "اكتب سؤالك أولًا.",
@@ -192,7 +213,7 @@ async function send(presetQuestion) {
         const response = await fetch(WORKER_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ question }),
+            body: JSON.stringify({ question, deviceId: getDeviceId() }),
             signal: controller.signal
         });
 
@@ -278,7 +299,9 @@ input.addEventListener("keydown", function (event) {
 
 function resizeInput() {
     input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 96) + "px";
+    const height = Math.min(input.scrollHeight, 96);
+    input.style.height = height + "px";
+    input.style.overflowY = input.scrollHeight > 96 ? "auto" : "hidden";
 }
 
 input.addEventListener("input", resizeInput);
