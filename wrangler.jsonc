@@ -1,0 +1,8 @@
+{
+  // Cloudflare: serve this repository as a static website (no server code)
+  "name": "yemen-scholarship-guide",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}
