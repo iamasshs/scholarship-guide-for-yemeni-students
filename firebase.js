@@ -3,12 +3,19 @@
 //  (used by script.js and dashboard/dashboard.js)
 // =========================
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
-
+// Local copy of Firebase 12.1.0 (app + Firestore Lite), so the site
+// does not depend on loading Firebase from Google's CDN.
 import {
+    initializeApp,
     getFirestore,
-    doc
-} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+    doc,
+    getDoc,
+    updateDoc,
+    increment
+} from "./vendor/firebase-lite.js";
+
+// Re-exported so the other files only import from firebase.js
+export { getDoc, updateDoc, increment };
 
 // This config is public by design. Real protection = Firestore Rules.
 const firebaseConfig = {

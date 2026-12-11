@@ -74,7 +74,7 @@ const fab = el("button", "ai-fab");
 fab.type = "button";
 fab.setAttribute("aria-label", "افتح مساعد الضالعي AI");
 fab.setAttribute("aria-expanded", "false");
-fab.innerHTML = '<i class="fa-solid fa-robot" aria-hidden="true"></i><span>الضالعي AI</span>';
+fab.innerHTML = '<svg class="icon" viewBox="0 0 640 512" aria-hidden="true" focusable="false"><path d="M352 0c0-17.7-14.3-32-32-32S288-17.7 288 0l0 64-96 0c-53 0-96 43-96 96l0 224c0 53 43 96 96 96l256 0c53 0 96-43 96-96l0-224c0-53-43-96-96-96l-96 0 0-64zM160 368c0-13.3 10.7-24 24-24l32 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-32 0c-13.3 0-24-10.7-24-24zm120 0c0-13.3 10.7-24 24-24l32 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-32 0c-13.3 0-24-10.7-24-24zm120 0c0-13.3 10.7-24 24-24l32 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-32 0c-13.3 0-24-10.7-24-24zM224 176a48 48 0 1 1 0 96 48 48 0 1 1 0-96zm144 48a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zM64 224c0-17.7-14.3-32-32-32S0 206.3 0 224l0 96c0 17.7 14.3 32 32 32s32-14.3 32-32l0-96zm544-32c-17.7 0-32 14.3-32 32l0 96c0 17.7 14.3 32 32 32s32-14.3 32-32l0-96c0-17.7-14.3-32-32-32z"/></svg><span>الضالعي AI</span>';
 
 const panel = el("section", "ai-panel");
 panel.setAttribute("role", "dialog");
@@ -109,7 +109,7 @@ input.setAttribute("aria-label", "سؤالك");
 const sendBtn = el("button", "ai-send");
 sendBtn.type = "button";
 sendBtn.setAttribute("aria-label", "إرسال");
-sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i>';
+sendBtn.innerHTML = '<svg class="icon" viewBox="0 0 576 512" aria-hidden="true" focusable="false"><path d="M536.4-26.3c9.8-3.5 20.6-1 28 6.3s9.8 18.2 6.3 28l-178 496.9c-5 13.9-18.1 23.1-32.8 23.1-14.2 0-27-8.6-32.3-21.7l-64.2-158c-4.5-11-2.5-23.6 5.2-32.6l94.5-112.4c5.1-6.1 4.7-15-.9-20.6s-14.6-6-20.6-.9L229.2 276.1c-9.1 7.6-21.6 9.6-32.6 5.2L38.1 216.8c-13.1-5.3-21.7-18.1-21.7-32.3 0-14.7 9.2-27.8 23.1-32.8l496.9-178z"/></svg>';
 form.append(input, sendBtn);
 
 panel.append(header, messages, suggestions, remainingBar, form);

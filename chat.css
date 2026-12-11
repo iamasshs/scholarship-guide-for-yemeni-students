@@ -306,7 +306,7 @@
 }
 
 /* السهم يشير لليسار في الواجهة العربية */
-.ai-send i {
+.ai-send .icon {
     transform: scaleX(-1);
 }
 

@@ -1,10 +1,9 @@
 import {
+    guideRef,
     getDoc,
     updateDoc,
     increment
-} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-
-import { guideRef } from "./firebase.js";
+} from "./firebase.js";
 
 import {
     sortedGovernorates,

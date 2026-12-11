@@ -2,9 +2,7 @@
 //  Dashboard: beneficiaries by governorate
 // =========================
 
-import { getDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-
-import { guideRef } from "../firebase.js";
+import { guideRef, getDoc } from "../firebase.js";
 
 import {
     GOVERNORATES,
