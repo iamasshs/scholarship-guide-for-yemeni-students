@@ -2,7 +2,12 @@
 //  الضالعي AI — واجهة الشات
 // =========================
 
-const WORKER_URL = "https://aldhalei-ai.iamasshs.workers.dev";
+// On Netlify the chat goes through /api/chat (same site), because
+// workers.dev is blocked on some Yemeni networks.
+// Everywhere else it talks to the Cloudflare Worker directly.
+const WORKER_URL = window.location.hostname.endsWith(".netlify.app")
+    ? "/api/chat"
+    : "https://aldhalei-ai.iamasshs.workers.dev";
 const DAILY_LIMIT = 3;            // نفس الحد في الـ Worker (للعرض فقط، الحد الفعلي في الخادم)
 const MAX_CHARS = 300;            // نفس الحد في الـ Worker
 const STORAGE_KEY = "aldhalei_ai_usage_v2";     // v2: resets old counters
