@@ -348,3 +348,14 @@
         overflow: hidden;
     }
 }
+
+
+/* ---------- Space under the footer for the chat button ----------
+   So the floating button never covers "حساباتي" at the end of the page */
+
+@media (max-width: 900px) {
+
+    .footer {
+        padding-bottom: 96px;
+    }
+}
