@@ -359,3 +359,124 @@
         padding-bottom: 96px;
     }
 }
+
+
+/* ---------- Source line under each answer (📖) ---------- */
+
+.ai-source {
+    display: block;
+    margin-top: 8px;
+    padding-top: 7px;
+
+    border-top: 1px dashed var(--border-color);
+
+    color: var(--muted-color);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+
+/* ---------- Hint before the last question ---------- */
+
+.ai-remaining.is-last {
+    color: #b45309;
+    font-weight: 700;
+}
+
+
+/* ---------- Goodbye card after the last question ---------- */
+
+.ai-farewell {
+    align-self: stretch;
+
+    padding: 14px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+
+    background-color: var(--card-color);
+
+    text-align: center;
+}
+
+.ai-farewell strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.ai-farewell p {
+    margin-top: 4px;
+
+    color: var(--muted-color);
+    font-size: 13.5px;
+    line-height: 1.7;
+}
+
+.ai-farewell-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 12px;
+}
+
+.ai-farewell-link {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background-color: var(--main-color);
+    color: white;
+
+    font-size: 17px;
+    text-decoration: none;
+
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.ai-farewell-link:hover {
+    background-color: var(--main-light);
+    transform: translateY(-2px);
+}
+
+.ai-share {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: 12px;
+    padding: 11px 14px;
+
+    border-radius: 10px;
+
+    background-color: #25d366;
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+
+    transition: opacity 0.2s ease;
+}
+
+.ai-share:hover {
+    opacity: 0.9;
+}
+
+.ai-share .icon {
+    font-size: 18px;
+}
+
+.ai-farewell-link:focus-visible,
+.ai-share:focus-visible {
+    outline: 2px solid var(--main-color);
+    outline-offset: 2px;
+}
