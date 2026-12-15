@@ -14,7 +14,7 @@
 Many Yemeni students wait for government scholarships and don't know that many countries offer scholarships to international students directly.
 Those who do apply often get rejected because their files are incomplete, or they pay offices to apply on their behalf.
 
-Between 2021 and 2024 I applied to around **40 scholarships in more than 17 countries**, was accepted at Najran University (Saudi Arabia), and then helped students from different governorates apply.
+Between 2021 and 2022 I applied to around **40 scholarships in more than 17 countries**, was accepted at Najran University (Saudi Arabia), and then helped students from different governorates apply.
 I saw the same mistakes again and again, so I turned that experience into a guide.
 
 ## The guide
